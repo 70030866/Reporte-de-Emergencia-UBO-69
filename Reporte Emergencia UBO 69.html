@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Reporte de Emergencia UBO 69</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background-color: #fff5f5;
+        color: #8b0000;
+    }
+    h2 {
+        color: #b22222;
+        text-align: center;
+        margin-bottom: 25px;
+        text-shadow: 1px 1px 2px #660000;
+    }
+    label {
+        display: block;
+        margin-top: 15px;
+        font-weight: bold;
+        color: #a80000;
+    }
+    input, select, textarea, button {
+        padding: 8px;
+        width: 300px;
+        margin-top: 5px;
+        border: 2px solid #b22222;
+        border-radius: 5px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    textarea {
+        height: 150px;
+        resize: vertical;
+        background-color: #fff0f0;
+        color: #5a0000;
+        white-space: pre-wrap;
+    }
+    button {
+        cursor: pointer;
+        background-color: #b22222;
+        color: white;
+        font-weight: bold;
+        border: none;
+        transition: background-color 0.3s ease;
+        margin-top: 15px;
+    }
+    button:hover {
+        background-color: #7f0000;
+    }
+    .chip-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 5px;
+    }
+    .chip {
+        background: #cc3333;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+        user-select: none;
+    }
+    .chip span {
+        margin-left: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    .suggestions {
+        border: 1px solid #b22222;
+        max-height: 120px;
+        overflow-y: auto;
+        background: #fff0f0;
+        position: absolute;
+        z-index: 1000;
+        width: 300px;
+        color: #660000;
+    }
+    .suggestion {
+        padding: 5px;
+        cursor: pointer;
+    }
+    .suggestion:hover {
+        background: #cc6666;
+        color: white;
+    }
+    .botones-container {
+        margin-top: 10px;
+        display: flex;
+        gap: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h2>Reporte de Emergencia UBO 69</h2>
+
+<label>Tipo de Emergencia</label>
+<select id="tipoEmergencia">
+    <option>Incendio Estructural</option>
+    <option>Incendio Vehicular</option>
+    <option>Accidente Vehicular</option>
+    <option>Emergencia Médica</option>
+    <option>Fuga de Gas</option>
+    <option>Corto Circuito</option>
+    <option>Incendio</option>
+</select>
+
+<label>Unidad</label>
+<select id="unidad">
+    <option>Máquina 69</option>
+    <option>Cisterna 69</option>
+    <option>Rescate 69</option>
+    <option>Forestal 69</option>
+</select>
+
+<label>Efectivo al mando</label>
+<input type="text" id="efectivoMando" autocomplete="off" />
+<div id="sugerenciasMando" class="suggestions"></div>
+
+<label>Personal de apoyo</label>
+<input type="text" id="inputApoyo" autocomplete="off" />
+<div id="sugerenciasApoyo" class="suggestions"></div>
+<div id="chipsApoyo" class="chip-container"></div>
+
+<label>Piloto</label>
+<select id="tipoPiloto" onchange="cambiarPiloto()">
+    <option value="">Seleccione tipo</option>
+    <option value="rentado">Piloto Rentado</option>
+    <option value="bombero">Piloto Bombero</option>
+</select>
+
+<div id="pilotoRentadoDiv" style="display:none;">
+    <label>Piloto Rentado</label>
+    <select id="pilotoRentado">
+        <option value="10.49|Clodoaldo Villanueva Tarrillo">10.49 Clodoaldo Villanueva Tarrillo</option>
+        <option value="10.49|Ludeña García Roger Helí">10.49 Ludeña García Roger Helí</option>
+    </select>
+</div>
+
+<div id="pilotoBomberoDiv" style="display:none; position:relative;">
+    <label>Piloto Bombero</label>
+    <input type="text" id="pilotoBombero" autocomplete="off" />
+    <div id="sugerenciasPiloto" class="suggestions"></div>
+</div>
+
+<button onclick="generarReporte()">Generar Reporte</button>
+
+<label>Reporte Generado</label>
+<textarea id="reporteTexto" readonly></textarea>
+
+<div class="botones-container">
+    <button onclick="copiarTexto()">Copiar texto</button>
+</div>
+
+<script>
+const personal = [
+    { codigo: "3.03", nombre: "Ludeña García Roger Helí" },
+    { codigo: "3.03", nombre: "Vértiz Osores David Daniel" },
+    { codigo: "3.05", nombre: "Vértiz Osores Juan Carlos" },
+    { codigo: "3.05", nombre: "Gonzales Elser" },
+    { codigo: "3.07", nombre: "Gil García Daniel" },
+    { codigo: "3.07", nombre: "Gonzáles Centurión Engelomar" },
+    { codigo: "3.07", nombre: "Burga Sosa Mónica Iné" },
+    { codigo: "3.08", nombre: "Álvarez Linarez Nexar Aldair" },
+    { codigo: "3.08", nombre: "Flores Mejía Yeltsin Manuel" },
+    { codigo: "3.08", nombre: "Huamán Delgado Carlos" },
+    { codigo: "3.08", nombre: "Morales Sangama José Antonio" },
+    { codigo: "3.08", nombre: "Oliva García Jefferson Luis" },
+    { codigo: "3.08", nombre: "Quilcate Regalado Irina del Pilar" },
+    { codigo: "3.08", nombre: "Rivera Saldaña Carlos Daniel" },
+    { codigo: "3.08", nombre: "Villanueva Peralta Zully Yakori" },
+    { codigo: "3.09", nombre: "Vásquez Carrión Malena Celeste" },
+    { codigo: "10.49", nombre: "Clodoaldo Villanueva Tarrillo" },
+    { codigo: "10.49", nombre: "Ludeña García Roger Helí" }
+];
+
+// Función para obtener nombres en lista para autocompletar
+function obtenerNombresLista() {
+    return personal.map(p => p.nombre);
+}
+
+// Buscar objeto personal por nombre
+function buscarPersonalPorNombre(nombre) {
+    return personal.find(p => p.nombre === nombre);
+}
+
+// Autocompletado genérico (adaptado para usar objetos personal)
+function autocompletar(inputId, sugerenciasId, listaPersonas, multi = false, chipsId = null) {
+    const input = document.getElementById(inputId);
+    const sugerencias = document.getElementById(sugerenciasId);
+    input.addEventListener("input", () => {
+        const texto = input.value.toLowerCase();
+        sugerencias.innerHTML = "";
+        if (texto) {
+            listaPersonas
+            .filter(p => p.nombre.toLowerCase().includes(texto))
+            .forEach(p => {
+                const div = document.createElement("div");
+                div.textContent = p.nombre;
+                div.classList.add("suggestion");
+                div.onclick = () => {
+                    if (multi && chipsId) {
+                        agregarChip(p, chipsId);
+                        input.value = "";
+                    } else {
+                        input.value = p.nombre;
+                        input.dataset.codigo = p.codigo; // Guardar código en data attribute
+                    }
+                    sugerencias.innerHTML = "";
+                };
+                sugerencias.appendChild(div);
+            });
+        }
+    });
+    input.addEventListener("blur", () => {
+        setTimeout(() => sugerencias.innerHTML = "", 200);
+    });
+}
+
+// Chips para personal de apoyo (guarda objeto con código y nombre)
+function agregarChip(personalObj, chipsId) {
+    const contenedor = document.getElementById(chipsId);
+    if (![...contenedor.children].some(chip => chip.firstChild.textContent === personalObj.nombre)) {
+        const chip = document.createElement("div");
+        chip.classList.add("chip");
+        chip.textContent = personalObj.nombre;
+        chip.dataset.codigo = personalObj.codigo;
+        const cerrar = document.createElement("span");
+        cerrar.textContent = "×";
+        cerrar.onclick = () => chip.remove();
+        chip.appendChild(cerrar);
+        contenedor.appendChild(chip);
+    }
+}
+
+// Mostrar select o input según tipo de piloto
+function cambiarPiloto() {
+    document.getElementById("pilotoRentadoDiv").style.display = "none";
+    document.getElementById("pilotoBomberoDiv").style.display = "none";
+    if (document.getElementById("tipoPiloto").value === "rentado") {
+        document.getElementById("pilotoRentadoDiv").style.display = "block";
+    } else if (document.getElementById("tipoPiloto").value === "bombero") {
+        document.getElementById("pilotoBomberoDiv").style.display = "block";
+    }
+}
+
+// Generar reporte con formato solicitado y emojis
+function generarReporte() {
+    const emergencia = document.getElementById("tipoEmergencia").value;
+    const unidad = document.getElementById("unidad").value;
+
+    // Efectivo al mando: obtener código + nombre
+    const mandoNombre = document.getElementById("efectivoMando").value.trim();
+    let mandoCodigo = "";
+    const mandoObj = buscarPersonalPorNombre(mandoNombre);
+    if (mandoObj) mandoCodigo = mandoObj.codigo;
+
+    // Personal de apoyo ordenado de mayor rango (menor código) a menor rango (mayor código)
+    const chipsContainer = document.getElementById("chipsApoyo");
+    const apoyosOrdenados = [...chipsContainer.children]
+        .map(chip => ({
+            codigo: chip.dataset.codigo,
+            nombre: chip.firstChild.textContent
+        }))
+        .sort((a, b) => parseFloat(a.codigo) - parseFloat(b.codigo));
+    const apoyosTexto = apoyosOrdenados.map(p => `${p.codigo} ${p.nombre}`);
+
+    // Piloto
+    const pilotoTipoSelect = document.getElementById("tipoPiloto");
+    const pilotoTipo = pilotoTipoSelect.options[pilotoTipoSelect.selectedIndex]?.text || "";
+    let pilotoNombre = "";
+    let pilotoCodigo = "";
+
+    if (pilotoTipoSelect.value === "rentado") {
+        const valor = document.getElementById("pilotoRentado").value;
+        // valor tiene formato "codigo|nombre"
+        const [codigo, nombre] = valor.split("|");
+        pilotoCodigo = codigo;
+        pilotoNombre = nombre;
+    } else if (pilotoTipoSelect.value === "bombero") {
+        const nombreBombero = document.getElementById("pilotoBombero").value.trim();
+        const bomberoObj = buscarPersonalPorNombre(nombreBombero);
+        if (bomberoObj) {
+            pilotoCodigo = bomberoObj.codigo;
+            pilotoNombre = bomberoObj.nombre;
+        } else {
+            pilotoNombre = nombreBombero; // Si no está en lista
+        }
+    }
+
+    const reporte = `REPORTE DE EMERGENCIA UBO 69
+🔥 Tipo de Emergencia:
+${emergencia}
+🚒 Unidad que sale: 
+${unidad}
+👨‍✈️ Efectivo al mando: 
+${mandoCodigo} ${mandoNombre}
+👥 Personal de apoyo: 
+${apoyosTexto.join("\n")}
+✈️ Tipo de piloto: 
+${pilotoTipo}
+👨‍✈️ Nombre del piloto: 
+${pilotoCodigo} ${pilotoNombre}`;
+
+    document.getElementById("reporteTexto").value = reporte;
+}
+
+// Copiar texto al portapapeles
+function copiarTexto() {
+    const texto = document.getElementById("reporteTexto").value;
+    if (!texto) {
+        alert("Genera el reporte primero.");
+        return;
+    }
+    navigator.clipboard.writeText(texto).then(() => {
+        alert("Texto copiado al portapapeles");
+    }).catch(() => {
+        alert("Error al copiar el texto");
+    });
+}
+
+// Inicializar autocompletados
+autocompletar("efectivoMando", "sugerenciasMando", personal);
+autocompletar("inputApoyo", "sugerenciasApoyo", personal, true, "chipsApoyo");
+autocompletar("pilotoBombero", "sugerenciasPiloto", personal);
+</script>
+
+</body>
+</html>
